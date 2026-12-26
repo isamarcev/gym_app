@@ -1,0 +1,16 @@
+# Applies only to root-level tooling (scripts/init.py). backend/ code is
+# governed by backend/pyproject.toml — ruff picks the closest ancestor config.
+line-length = 88
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "UP"]
+# Long lines in comments/strings the formatter cannot wrap — same policy
+# as backend/pyproject.toml.
+ignore = ["E501"]
+
+[lint.isort]
+force-single-line = true
+
+[format]
+quote-style = "double"

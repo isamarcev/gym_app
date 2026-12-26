@@ -1,0 +1,22 @@
+version: '3'
+
+env:
+  PYTHONPATH: './src'
+  PROJECT_NAME: 'gymlog'
+  POSTGRES_DB: "api"
+  POSTGRES_HOST: "localhost"
+  POSTGRES_PORT: 5433
+  POSTGRES_USER: "postgres_admin"
+  POSTGRES_PASSWORD: "postgres_password"
+
+includes:
+  ci: ./scripts/taskfile/ci.yaml
+  setup: ./scripts/taskfile/setup.yaml
+  db: ./scripts/taskfile/db.yaml
+  docker: ./scripts/taskfile/docker.yaml
+
+tasks:
+  run:
+    desc: Run the API locally without Docker (requires a running Postgres)
+    cmds:
+      - uv run uvicorn gymlog.main.app:create_app --factory --reload --host 0.0.0.0 --port 8000

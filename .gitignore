@@ -1,0 +1,38 @@
+# OS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
+logs/
+
+# Env files (examples are committed, real ones are not)
+.env
+.env.local
+.env.prod
+
+# Python (backend/ has its own .gitignore too; these cover root-level runs)
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Docker
+docker-compose.override.yml
+
+# Claude
+.claude/settings.local.json

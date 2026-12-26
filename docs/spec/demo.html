@@ -1,0 +1,29 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Подход · демо</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101417;color:#f4f6f7;font:16px system-ui;font-variant-numeric:tabular-nums}main{max-width:460px;margin:auto;padding:24px 14px}header,section,footer,.bar{display:flex;align-items:center;justify-content:space-between}header{font-weight:800;letter-spacing:2px;color:#c2f788;font-size:13px}h1{font-size:29px;margin:24px 0 8px;letter-spacing:-1px}small,p,label{color:#afbdc5;font-size:13px}progress{width:100%;accent-color:#c2f788;height:9px;margin:10px 0 22px}article{background:#1d2429;padding:16px 12px;border-radius:20px}h2{margin:0;font-size:21px}p{line-height:1.6;margin:9px 0 16px}.row{display:grid;grid-template-columns:22px 1.1fr 1fr 1fr 46px;gap:6px;align-items:center;text-align:center;margin:10px 0}.row span{font-size:14px;color:#bbcad0}input,button{min-width:0;font:inherit;color:inherit;border:0;background:#303a42;border-radius:12px;height:46px;text-align:center}input{width:100%;font-size:18px;font-weight:600}button{cursor:pointer;padding:0 12px;font-weight:600}button:active{transform:scale(.96)}.lime,.ok{background:#bef58a;color:#192315}.done input{background:transparent;color:#bef58a}.done button{background:#37463a;color:#bef58a}footer{margin:17px 0 24px}footer button,header button{font-size:14px}header button{background:transparent;color:#afbdc5}#finish{width:100%;height:54px}#total{font-weight:700}#stats{margin-top:16px}#stats div{background:#37463a;border-left:4px solid #bef58a;padding:8px;margin:8px 0;white-space:nowrap}#more{background:transparent;color:#bef58a;font-size:14px}button:disabled{opacity:.45;cursor:default}
+</style>
+<main><header>ПОДХОД / DEMO<button onclick="location.reload()">Сбросить</button></header>
+<h1>Full Body A</h1><section><small id="count"></small><small id="total"></small></section><progress value="0" max="3"></progress>
+<article><h2>Жим лёжа</h2><p>Штанга с грифом · отдых 90 с<br>В прошлый раз　65×12 · 65×10 · 60×8</p>
+<div id="form"><div class="row"><label>№</label><label>План</label><label>кг</label><label>Повт.</label><label>Готово</label></div><div id="sets"></div>
+<button id="more" onclick="add(false)">＋ Добавить подход</button></div><div id="stats"></div></article>
+<footer><div><small>Отдых</small><br><strong id="timer">01:30</strong></div><button onclick="end=Math.max(Date.now(),end)+30000;tick()">+30 с</button><button onclick="end=0;tick()">Пропустить</button></footer>
+<button class="lime" id="finish" disabled>Завершить упражнение</button><p>Прототип одного упражнения. Данные исчезнут при перезагрузке.</p></main>
+<script>
+const $=s=>document.querySelector(s), rows=[];let end=0
+function tick(){let s=Math.max(0,Math.ceil((end-Date.now())/1000));$('#timer').textContent=[Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')}
+setInterval(()=>{if(end)tick()},250)
+function add(plan){
+let el=document.createElement('div'),n=rows.length+1
+el.className='row';el.innerHTML='<span>'+n+'</span><span>'+(plan?'65×12':'—')+'</span><input inputmode="decimal" aria-label="Вес '+n+'" value="65"><input inputmode="numeric" aria-label="Повторы '+n+'" value="12"><button class="ok" aria-label="Записать '+n+'">✓</button>'
+$('#sets').append(el);let [w,r]=el.querySelectorAll('input'),b=el.querySelector('button'),o={el,done:false};rows.push(o)
+b.onclick=()=>{if(!o.done){let v=w.value.trim().replace(',','.')
+if(!/^\d+(\.\d{1,3})?$/.test(v)||!/^\d+$/.test(r.value)||+r.value<1)return alert('Проверь вес и повторы')
+o.kg=+v;o.reps=+r.value;end=Date.now()+90000;tick()}
+o.done=!o.done;w.disabled=r.disabled=o.done;el.classList.toggle('done',o.done);b.textContent=o.done?'↶':'✓';b.ariaLabel=(o.done?'Исправить ':'Записать ')+n;update()};update()}
+function update(){let a=rows.filter(x=>x.done);$('progress').max=rows.length;$('progress').value=a.length;$('#count').textContent='Подходы　'+a.length+' из '+rows.length;$('#total').textContent=a.reduce((s,x)=>s+x.kg*x.reps,0).toLocaleString('ru')+' кг';$('#finish').disabled=!a.length}
+for(let i=0;i<3;i++)add(true)
+$('#finish').onclick=()=>{let a=rows.filter(x=>x.done);if(a.length<rows.length&&!confirm('Пропустить оставшиеся подходы?'))return
+$('#form').hidden=true;$('footer').style.display='none';$('#finish').style.display='none';$('h1').textContent='Итог упражнения'
+let max=Math.max(1,...a.map(x=>x.kg*x.reps));$('#stats').innerHTML='<small>Объём по подходам</small>'+a.map(x=>'<div style="width:'+Math.max(38,x.kg*x.reps/max*100)+'%">'+x.kg+' × '+x.reps+'</div>').join('')}
+</script></html>

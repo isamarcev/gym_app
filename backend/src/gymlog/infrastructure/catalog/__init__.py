@@ -1,0 +1,1 @@
+"""Built-in exercise catalog."""

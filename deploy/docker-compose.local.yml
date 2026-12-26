@@ -1,0 +1,21 @@
+# Local preview of the production images: `make prod-preview` from the repo root.
+# There is no Caddy here, so the app answers on http://localhost:3100 and shows
+# "open via the bot": outside Telegram production has no way in, by design.
+
+services:
+  frontend:
+    build:
+      context: ../frontend
+      args:
+        API_URL: http://backend:8000
+    ports:
+      - "127.0.0.1:3100:3000"
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: docker/app/prod.Dockerfile
+      # personal-core is a private git+ssh dependency; the key is passed
+      # explicitly, the local ssh-agent usually holds the work key.
+      ssh:
+        - default=${HOME}/.ssh/id_ed25519_isamarcev

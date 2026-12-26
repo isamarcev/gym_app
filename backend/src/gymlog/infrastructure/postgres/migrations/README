@@ -1,0 +1,5 @@
+Async SQLAlchemy + Alembic migrations.
+
+Create a migration:  task db:migrations -- "add_orders_table"
+Apply migrations:    task db:migrate
+Show current:        task db:show

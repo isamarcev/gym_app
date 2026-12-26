@@ -1,0 +1,66 @@
+version: '3'
+
+tasks:
+  setup:
+    desc: Run all setup tasks
+    cmds:
+      - task: clean
+      - task: init
+      - task: venv
+      - task: install
+      - task: generate_dot_env
+      - task: hooks
+
+  clean:
+    desc: Clean up project files
+    # NOTE: Each `find` is wrapped in `bash -c "..."` so it is executed by the
+    # system `bash` and uses the system `find` binary. Starting with Task
+    # v3.49.1, the embedded mvdan/sh interpreter ships a Go implementation of
+    # `find` (via coreutils) that does NOT support `-exec`, which makes
+    # `find ... -exec rm -rf {} +` fail with: "flag provided but not defined: -rf".
+    cmds:
+      - bash -c "find . -name '*.pyc' -exec rm -rf {} +"
+      - bash -c "find . -name '__pycache__' -exec rm -rf {} +"
+      - bash -c "find . -name 'Thumbs.db' -exec rm -rf {} +"
+      - bash -c "find . -name '*~' -exec rm -rf {} +"
+      - rm -rf .cache build dist *.egg-info htmlcov .tox/
+
+  venv:
+    desc: Create virtual environment using uv if it does not exist
+    status:
+      - test -d .venv
+    cmds:
+      - uv venv .venv
+
+  init:
+    desc: |
+      Initialize project by replacing template variables interactively
+
+      The initializer lives at the monorepo root and rewrites both services.
+      This will prompt you for:
+        - Project slug (used for package name)
+        - Initial project version
+        - Short project description
+        - Your full name
+        - Your email address
+    cmds:
+      - python3 ../scripts/init.py
+
+  install:
+    desc: Install dependencies using uv
+    deps: [generate_dot_env, venv]
+    cmds:
+      - uv sync --all-extras --dev
+
+  generate_dot_env:
+    desc: Generate .env from example if not exists
+    status:
+      - test -f config/.env
+    cmds:
+      - cp config/.env.example config/.env
+
+  hooks:
+    desc: Install git hooks
+    deps: [ venv ]
+    cmds:
+      - uv run pre-commit install

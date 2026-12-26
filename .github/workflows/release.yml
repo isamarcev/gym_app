@@ -1,0 +1,182 @@
+# Push to main → CI → semantic-release: computes the next version from
+# conventional commits (fix: → patch, feat: → minor, BREAKING CHANGE → major),
+# tags vX.Y.Z, creates a GitHub Release, updates CHANGELOG.md and bumps the
+# version in pyproject.toml / uv.lock / __init__.py (scripts/update_version.py),
+# committing the bump to main with [skip ci].
+#
+# Commits of non-releasing types (docs:, chore:, refactor:, test:, ci:) do not
+# produce a release.
+#
+# A published release then builds both images from the tag, pushes them to GHCR
+# and deploys to the VPS over SSH, after a copy of the database (deploy/README.md).
+#
+# Required repository configuration (Settings → Secrets and variables → Actions):
+#   Secret: PERSONAL_CORE_DEPLOY_KEY — read-only deploy key for the
+#           personal-core repo (used by ci.yml and by the backend image).
+#           DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY — SSH access to the server.
+#   Variable: DEPLOY_ENABLED — `true` turns on image builds and the deploy. Off by
+#           default: images of a public repo may be public, and the backend one
+#           contains the private personal-core package.
+#   Variable: DEPLOY_PATH — directory on the server (optional, /opt/gymlog)
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  # why: a redeploy after fixing secrets should not need a dummy commit.
+  workflow_dispatch:
+
+permissions:
+  contents: write # semantic-release: create tags and GitHub releases
+  packages: write # push images to GHCR
+  issues: write # semantic-release: comment on released issues
+  pull-requests: write # semantic-release: comment on released PRs
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+    permissions:
+      contents: read
+
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.semantic.outputs.new_release_published }}
+      version: ${{ steps.semantic.outputs.new_release_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # semantic-release needs full history to compute the version
+
+      - name: Semantic release
+        id: semantic
+        uses: cycjimmy/semantic-release-action@v4
+        with:
+          semantic_version: 24
+          extra_plugins: |
+            conventional-changelog-conventionalcommits@8
+            @semantic-release/changelog@6
+            @semantic-release/exec@6
+            @semantic-release/git@10
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-push:
+    needs: release
+    if: needs.release.outputs.published == 'true' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      # why: the tag points at semantic-release's version-bump commit, so the
+      # version baked into the images matches their tag.
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.release.outputs.version }}
+
+      - name: Compute image prefix (GHCR requires lowercase)
+        id: image
+        run: echo "prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # personal-core is a private git+ssh dependency; the builder stage gets it
+      # via BuildKit SSH agent forwarding.
+      - name: Load personal-core deploy key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.PERSONAL_CORE_DEPLOY_KEY }}
+
+      - name: Build & push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          file: backend/docker/app/prod.Dockerfile
+          push: true
+          ssh: default
+          tags: |
+            ${{ steps.image.outputs.prefix }}-backend:v${{ needs.release.outputs.version }}
+            ${{ steps.image.outputs.prefix }}-backend:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+      - name: Build & push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          file: frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.image.outputs.prefix }}-frontend:v${{ needs.release.outputs.version }}
+            ${{ steps.image.outputs.prefix }}-frontend:latest
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+
+  deploy:
+    needs: [release, build-push]
+    if: needs.release.outputs.published == 'true' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: prod
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync compose files to the server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: "deploy/docker-compose.yml,deploy/backup.sh,deploy/restore.sh,deploy/.env.example"
+          target: ${{ vars.DEPLOY_PATH || '/opt/gymlog' }}
+          strip_components: 1
+
+      - name: Copy the database, pull new images and restart
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: v${{ needs.release.outputs.version }}
+        with:
+          envs: GHCR_TOKEN,VERSION
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            set -e
+            cd ${{ vars.DEPLOY_PATH || '/opt/gymlog' }}
+            # Migrations run at the start of the new backend: no copy, no update.
+            if [ -n "$(docker compose ps -q db-postgres)" ]; then
+              docker compose run --rm -T backup /bin/sh /scripts/backup.sh once
+            fi
+            if grep -q '^TAG=' .env; then
+              sed -i "s/^TAG=.*/TAG=$VERSION/" .env
+            else
+              echo "TAG=$VERSION" >> .env
+            fi
+            # The images are private. The token of this job lives for minutes; its
+            # own config keeps the server's other GHCR logins as they are.
+            login=$(mktemp -d)
+            trap 'rm -rf "$login"' EXIT
+            echo "$GHCR_TOKEN" | docker --config "$login" login ghcr.io -u ${{ github.actor }} --password-stdin
+            prefix=$(sed -n 's/^IMAGE_PREFIX=//p' .env)
+            docker --config "$login" pull "$prefix-backend:$VERSION"
+            docker --config "$login" pull "$prefix-frontend:$VERSION"
+            docker compose up -d --remove-orphans
+            docker image prune -f

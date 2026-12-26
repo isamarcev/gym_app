@@ -1,0 +1,30 @@
+version: '3'
+
+tasks:
+  alchemy:
+    desc: Show alembic help
+    cmds:
+      - uv run alembic --help
+
+  migrations:
+    desc: Create a new migration file
+    vars:
+      MESSAGE: '{{.CLI_ARGS | default .MESSAGE}}'
+    cmds:
+      - |
+        uv run alembic revision --autogenerate{{if .MESSAGE}} -m "{{.MESSAGE}}"{{end}}
+
+  migrate:
+    desc: Run migrations to upgrade database to latest version
+    cmds:
+      - uv run alembic upgrade head
+
+  downgrade:
+    desc: Downgrade database by one migration
+    cmds:
+      - uv run alembic downgrade -1
+
+  show:
+    desc: Show current database migration revision
+    cmds:
+      - uv run alembic current

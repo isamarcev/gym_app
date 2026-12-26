@@ -1,0 +1,115 @@
+version: '3'
+
+tasks:
+  up:
+    desc: "Start all containers or one specific - Usage: task up or task up -- app"
+    deps: [":setup:generate_dot_env"]
+    vars:
+      SERVICE: '{{.CLI_ARGS | default ""}}'
+    cmds:
+      - |
+        if [ -n "{{.SERVICE}}" ]; then
+          docker compose -p {{.PROJECT_NAME}} up {{.SERVICE}}
+        else
+          docker compose -p {{.PROJECT_NAME}} up
+        fi
+
+  up-d:
+    desc: "Start all containers or one specific in detached mode - Usage: task up-d or task up-d -- app"
+    deps: [":setup:generate_dot_env"]
+    vars:
+      SERVICE: '{{.CLI_ARGS | default ""}}'
+    cmds:
+      - |
+        if [ -n "{{.SERVICE}}" ]; then
+          docker compose -p {{.PROJECT_NAME}} up -d {{.SERVICE}}
+        else
+          docker compose -p {{.PROJECT_NAME}} up -d
+        fi
+
+  up-b:
+    desc: "Build and start all containers or one specific - Usage: task up-b or task up-b -- app"
+    deps: [":setup:generate_dot_env"]
+    vars:
+      SERVICE: '{{.CLI_ARGS | default ""}}'
+    cmds:
+      - |
+        if [ -n "{{.SERVICE}}" ]; then
+          docker compose -p {{.PROJECT_NAME}} up --build {{.SERVICE}}
+        else
+          docker compose -p {{.PROJECT_NAME}} up --build
+        fi
+
+  up-d-b:
+    desc: "Build and start all containers or one specific in detached mode - Usage: task up-d-b or task up-d-b -- app"
+    deps: [":setup:generate_dot_env"]
+    vars:
+      SERVICE: '{{.CLI_ARGS | default ""}}'
+    cmds:
+      - |
+        if [ -n "{{.SERVICE}}" ]; then
+          docker compose -p {{.PROJECT_NAME}} up -d --build {{.SERVICE}}
+        else
+          docker compose -p {{.PROJECT_NAME}} up -d --build
+        fi
+
+  build:
+    desc: "Build all containers or one specific without starting - Usage: task build or task build -- app"
+    deps: [":setup:generate_dot_env"]
+    vars:
+      SERVICE: '{{.CLI_ARGS | default ""}}'
+    cmds:
+      - |
+        if [ -n "{{.SERVICE}}" ]; then
+          docker compose -p {{.PROJECT_NAME}} build {{.SERVICE}}
+        else
+          docker compose -p {{.PROJECT_NAME}} build
+        fi
+
+  down:
+    desc: "Stop all containers or one specific - Usage: task down or task down -- app"
+    vars:
+      SERVICE: '{{.CLI_ARGS | default ""}}'
+    cmds:
+      - |
+        if [ -n "{{.SERVICE}}" ]; then
+          docker compose -p {{.PROJECT_NAME}} down {{.SERVICE}}
+        else
+          docker compose -p {{.PROJECT_NAME}} down
+        fi
+
+  down-v:
+    desc: "Stop all containers or one specific and remove volumes - Usage: task down-v or task down-v -- app"
+    vars:
+      SERVICE: '{{.CLI_ARGS | default ""}}'
+    cmds:
+      - |
+        if [ -n "{{.SERVICE}}" ]; then
+          docker compose -p {{.PROJECT_NAME}} down -v {{.SERVICE}}
+        else
+          docker compose -p {{.PROJECT_NAME}} down -v
+        fi
+
+  restart:
+    desc: "Restart all containers or one specific - Usage: task restart or task restart -- app"
+    vars:
+      SERVICE: '{{.CLI_ARGS | default ""}}'
+    cmds:
+      - |
+        if [ -n "{{.SERVICE}}" ]; then
+          docker compose -p {{.PROJECT_NAME}} restart {{.SERVICE}}
+        else
+          docker compose -p {{.PROJECT_NAME}} restart
+        fi
+
+  logs:
+    desc: "Show logs for specific service - Usage: task logs -- [service_name]"
+    vars:
+      SERVICE: '{{.CLI_ARGS | default ""}}'
+    cmds:
+      - |
+        if [ -n "{{.SERVICE}}" ]; then
+          docker compose -p {{.PROJECT_NAME}} logs -f {{.SERVICE}}
+        else
+          docker compose -p {{.PROJECT_NAME}} logs -f
+        fi

@@ -1,0 +1,57 @@
+# Explicit project name: the default is the directory name ("backend"), which
+# collides across every project scaffolded from this template — containers and
+# volumes (including Postgres data) would be shared between projects.
+name: gymlog
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: ./docker/app/local.Dockerfile
+    depends_on:
+      db-postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/code
+    env_file:
+      - config/.env
+    command: /bin/sh /code/docker/app/commands/local/app.sh
+    restart: always
+
+  db-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: "api"
+      POSTGRES_USER: "postgres_admin"
+      POSTGRES_PASSWORD: "postgres_password"
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres_admin -d api" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4
+    restart: unless-stopped
+    profiles: [ "tools" ]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: "admin@example.com"
+      PGADMIN_DEFAULT_PASSWORD: "admin"
+      PGADMIN_LISTEN_PORT: 5050
+    ports:
+      - "5050:5050"
+    depends_on:
+      - db-postgres
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+
+volumes:
+  postgres-data:
+  pgadmin-data:

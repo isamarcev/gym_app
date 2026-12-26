@@ -1,0 +1,257 @@
+{
+  "name": "Full Body · демо",
+  "weekly_target": 3,
+  "days": [
+    {
+      "name": "A",
+      "items": [
+        {
+          "exercise_key": "squat",
+          "name": "Приседания",
+          "mode": "bar_total",
+          "count_mode": "simultaneous",
+          "rest_s": 90,
+          "sets": [
+            {
+              "kind": "work",
+              "load_kg": "50",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            },
+            {
+              "kind": "work",
+              "load_kg": "50",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            },
+            {
+              "kind": "work",
+              "load_kg": "50",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            }
+          ]
+        },
+        {
+          "exercise_key": "bench",
+          "name": "Жим лёжа",
+          "mode": "bar_total",
+          "count_mode": "simultaneous",
+          "rest_s": 90,
+          "sets": [
+            {
+              "kind": "work",
+              "load_kg": "65",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            },
+            {
+              "kind": "work",
+              "load_kg": "65",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            },
+            {
+              "kind": "work",
+              "load_kg": "65",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            }
+          ]
+        },
+        {
+          "exercise_key": "plank",
+          "name": "Планка",
+          "mode": "timed",
+          "sets": [
+            {
+              "kind": "work",
+              "seconds": 60
+            },
+            {
+              "kind": "work",
+              "seconds": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B",
+      "items": [
+        {
+          "exercise_key": "incline",
+          "name": "Наклонный жим гантелей",
+          "mode": "pair_each",
+          "count_mode": "simultaneous",
+          "rest_s": 90,
+          "sets": [
+            {
+              "kind": "work",
+              "load_kg": "14",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            },
+            {
+              "kind": "work",
+              "load_kg": "16",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            },
+            {
+              "kind": "work",
+              "load_kg": "18",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            }
+          ]
+        },
+        {
+          "exercise_key": "assist",
+          "name": "Гравитрон",
+          "mode": "assistance",
+          "count_mode": "simultaneous",
+          "rest_s": 90,
+          "sets": [
+            {
+              "kind": "work",
+              "load_kg": "45",
+              "reps_min": 10,
+              "reps_max": 10,
+              "reps_target": 10
+            },
+            {
+              "kind": "work",
+              "load_kg": "50",
+              "reps_min": 10,
+              "reps_max": 10,
+              "reps_target": 10
+            },
+            {
+              "kind": "work",
+              "load_kg": "70",
+              "reps_min": 10,
+              "reps_max": 10,
+              "reps_target": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "C",
+      "items": [
+        {
+          "exercise_key": "ohp",
+          "name": "Армейский жим",
+          "mode": "bar_total",
+          "count_mode": "simultaneous",
+          "rest_s": 90,
+          "sets": [
+            {
+              "kind": "work",
+              "load_kg": "35",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            },
+            {
+              "kind": "work",
+              "load_kg": "35",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            },
+            {
+              "kind": "work",
+              "load_kg": "35",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            }
+          ]
+        },
+        {
+          "exercise_key": "legpress",
+          "name": "Жим ногами",
+          "mode": "machine",
+          "count_mode": "simultaneous",
+          "rest_s": 90,
+          "sets": [
+            {
+              "kind": "warmup",
+              "load_kg": "20",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            },
+            {
+              "kind": "work",
+              "load_kg": "50",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            },
+            {
+              "kind": "work",
+              "load_kg": "60",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            },
+            {
+              "kind": "work",
+              "load_kg": "75",
+              "reps_min": 12,
+              "reps_max": 12,
+              "reps_target": 12
+            }
+          ]
+        },
+        {
+          "exercise_key": "knees",
+          "name": "Подъём коленей",
+          "mode": "bodyweight",
+          "count_mode": "simultaneous",
+          "rest_s": 90,
+          "sets": [
+            {
+              "kind": "work",
+              "load_kg": null,
+              "reps_min": 15,
+              "reps_max": 15,
+              "reps_target": 15
+            },
+            {
+              "kind": "work",
+              "load_kg": null,
+              "reps_min": 15,
+              "reps_max": 15,
+              "reps_target": 15
+            }
+          ]
+        },
+        {
+          "exercise_key": "elliptical",
+          "name": "Орбитрек",
+          "mode": "cardio",
+          "sets": [
+            {
+              "kind": "cardio",
+              "seconds": 600
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
